@@ -31,3 +31,6 @@ dist-ssr
 server/data/
 .publish-checkout/
 
+
+.vercel/
+

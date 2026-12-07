@@ -214,7 +214,11 @@ Add genuine before/after photos, team photos, and approved reviews through `src/
 
 Customer-facing summaries and FAQs live in `src/data/customerContent.ts`. Review business claims, prices, contact information, and policies before publishing.
 
-## Deployment
+## Vercel deployment
+
+The project now includes a Vercel API entry point and a Supabase storage adapter. Follow [DEPLOYMENT.md](DEPLOYMENT.md) for database migration and server-only environment variables. Live deployment requires a selected database and Vercel account access. The JSON-storage notes above apply to local mode only.
+
+## Traditional server deployment
 
 Run `npm ci`, `npm run build`, then `npm start`. The server serves `dist` and API routes on loopback. Place an HTTPS reverse proxy in front of it and supply `ADMIN_SECRET` and persistent `DATA_DIR` through the hosting environment. The current start command uses `tsx`, so do not omit development dependencies without first introducing a compiled backend build.
 

@@ -1,80 +1,48 @@
-import fs from 'fs';
-import path from 'path';
-import { fileURLToPath } from 'url';
+import type { EnquiryRecord, PricingConfig } from '../src/types';
 import { DEFAULT_PRICING } from '../src/data/defaultPricing';
-import { EnquiryRecord, PricingConfig } from '../src/types';
-
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
-
-const DATA_DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
-const PRICING_FILE = path.join(DATA_DIR, 'pricing.json');
-const ENQUIRIES_FILE = path.join(DATA_DIR, 'enquiries.json');
-
-// Ensure directory exists
-if (!fs.existsSync(DATA_DIR)) {
-  fs.mkdirSync(DATA_DIR, { recursive: true });
+const cloud = !!process.env.SUPABASE_URL;
+function ensureMode() { if (process.env.VERCEL && !cloud) throw new Error('Persistent database configuration is required on Vercel'); }
+async function local() { ensureMode(); return import('./local-storage'); }
+async function request(route: string, method = 'GET', body?: unknown, prefer?: string): Promise<any> {
+ const url = process.env.SUPABASE_URL;
+ const key = process.env.SUPABASE_SECRET_KEY;
+ if (!url || !key) throw new Error('Database server credentials are missing');
+ const response = await fetch(`${url}/rest/v1/${route}`, {method, headers:{apikey:key, ...(key.startsWith('eyJ') ? {Authorization:`Bearer ${key}`} : {}), 'Content-Type':'application/json', ...(prefer ? {Prefer:prefer} : {})}, ...(body === undefined ? {} : {body:JSON.stringify(body)}), signal:AbortSignal.timeout(15000)});
+ if (!response.ok) throw new Error(`Database request failed (${response.status})`);
+ return response.status === 204 ? null : response.json();
 }
-
-// Initialize pricing if missing or outdated
-if (!fs.existsSync(PRICING_FILE)) {
-  fs.writeFileSync(PRICING_FILE, JSON.stringify(DEFAULT_PRICING, null, 2), 'utf-8');
+export async function getPricing(): Promise<PricingConfig> {
+ if (!cloud) return (await local()).getPricing();
+ const rows = await request('cc_pricing?id=eq.main&select=data');
+ if (rows.length) return rows[0].data;
+ await request('cc_pricing?on_conflict=id','POST',{id:'main',data:DEFAULT_PRICING},'resolution=ignore-duplicates,return=representation');
+ const seeded = await request('cc_pricing?id=eq.main&select=data');
+ if (!seeded.length) throw new Error('Pricing initialization failed');
+ return seeded[0].data;
 }
-
-// Initialize enquiries if missing
-if (!fs.existsSync(ENQUIRIES_FILE)) {
-  fs.writeFileSync(ENQUIRIES_FILE, JSON.stringify([], null, 2), 'utf-8');
+export async function savePricing(pricing: PricingConfig): Promise<void> {
+ if (!cloud) return (await local()).savePricing(pricing);
+ await request('cc_pricing?on_conflict=id','POST',{id:'main',data:pricing},'resolution=merge-duplicates,return=representation');
 }
-
-export function getPricing(): PricingConfig {
-  try {
-    const raw = fs.readFileSync(PRICING_FILE, 'utf-8');
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('Error reading pricing.json:', err);
-    throw new Error('Pricing storage is unavailable');
-  }
+export async function getEnquiries(): Promise<EnquiryRecord[]> {
+ if (!cloud) return (await local()).getEnquiries();
+ const records: EnquiryRecord[] = [];
+ for (let offset=0;;offset+=500) { const rows = await request(`cc_enquiries?select=data&order=created_at.desc,id.desc&limit=500&offset=${offset}`); records.push(...rows.map((row: {data:EnquiryRecord})=>row.data)); if(rows.length<500) return records; }
 }
-
-export function savePricing(pricing: PricingConfig): void {
-  atomicWrite(PRICING_FILE, pricing);
+export async function findEnquiry(field: 'id' | 'request_id', value: string): Promise<EnquiryRecord | null> {
+ if (!cloud) return (await (await local()).getEnquiries()).find(record => (field === 'id' ? record.id : record.requestId) === value) || null;
+ const rows = await request(`cc_enquiries?${field}=eq.${encodeURIComponent(value)}&select=data&limit=1`);
+ return rows[0]?.data || null;
 }
-
-export function getEnquiries(): EnquiryRecord[] {
-  try {
-    const raw = fs.readFileSync(ENQUIRIES_FILE, 'utf-8');
-    return JSON.parse(raw);
-  } catch (err) {
-    console.error('Error reading enquiries.json:', err);
-    throw new Error('Enquiry storage unavailable');
-  }
+export async function saveEnquiry(record: EnquiryRecord): Promise<EnquiryRecord> {
+ if (!cloud) return (await local()).saveEnquiry(record);
+ const rows = await request('cc_enquiries?on_conflict=request_id','POST',{id:record.id,request_id:record.requestId,created_at:record.createdAt,data:record},'resolution=ignore-duplicates,return=representation');
+ if(rows.length) return rows[0].data;
+ const existing = await findEnquiry('request_id',record.requestId);
+ if(!existing) throw new Error('Could not verify saved request');
+ return existing;
 }
-
-export function saveEnquiry(record: EnquiryRecord): EnquiryRecord {
-  const all = getEnquiries();
-  all.unshift(record); // newest first
-  atomicWrite(ENQUIRIES_FILE, all);
-  return record;
-}
-
-export function updateEnquiry(
-  id: string,
-  updates: Partial<Pick<EnquiryRecord, 'status' | 'adminNotes' | 'appointmentDate' | 'appointmentTime' | 'assignedTeam' | 'followUpDate' | 'updatedAt'>>
-): EnquiryRecord | null {
-  const all = getEnquiries();
-  const idx = all.findIndex((e) => e.id === id);
-  if (idx === -1) return null;
-
-  all[idx] = {
-    ...all[idx],
-    ...updates,
-  };
-  atomicWrite(ENQUIRIES_FILE, all);
-  return all[idx];
-}
-
-function atomicWrite(file: string, data: unknown) {
-  const temporary = file + '.tmp';
-  fs.writeFileSync(temporary, JSON.stringify(data, null, 2), 'utf-8');
-  fs.renameSync(temporary, file);
+export async function updateEnquiry(id: string, updates: Partial<Pick<EnquiryRecord,'status'|'adminNotes'|'appointmentDate'|'appointmentTime'|'assignedTeam'|'followUpDate'|'updatedAt'>>): Promise<EnquiryRecord | null> {
+ if (!cloud) return (await local()).updateEnquiry(id,updates);
+ return request('rpc/cc_update_enquiry','POST',{record_id:id,patch:updates});
 }

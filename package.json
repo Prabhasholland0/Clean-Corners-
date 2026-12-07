@@ -6,11 +6,11 @@
   "scripts": {
     "dev": "vite",
     "server": "tsx server/index.ts",
-    "build": "tsc -b && vite build",
+    "build": "tsc -b && tsc -p tsconfig.server.json && vite build",
     "start": "tsx server/index.ts",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "tsx tests/booking-flow.test.ts"
+    "test": "tsx tests/booking-flow.test.ts && tsx tests/cloud-storage.test.ts"
   },
   "dependencies": {
     "clsx": "^2.1.1",

@@ -5,6 +5,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { randomUUID, timingSafeEqual } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
+import { isDeepStrictEqual } from 'node:util';
 import { z } from 'zod';
 import { getEnquiries, getPricing, saveEnquiry, savePricing, updateEnquiry, findEnquiry } from './storage.js';
 import { calculateQuote, indiaDate, startingRate } from '../src/lib/pricing.js';
@@ -53,7 +54,7 @@ app.post('/api/enquiries', async (req, res) => {
   const existing = await findEnquiry('request_id', input.requestId);
   if (existing) {
     const fields = ['selection', 'customerName', 'phone', 'address', 'area', 'preferredDate', 'preferredTimeSlot', 'notes'] as const;
-    if (fields.some(key => JSON.stringify(existing[key]) !== JSON.stringify(input[key]))) { res.status(409).json({ error: `An earlier version of this request was already saved as ${existing.id}. Please call us with that reference to change its details.` }); return; }
+    if (fields.some(key => !isDeepStrictEqual(existing[key], input[key]))) { res.status(409).json({ error: `An earlier version of this request was already saved as ${existing.id}. Please call us with that reference to change its details.` }); return; }
     receipt(res, existing, 200); return;
   }
   let quote;
@@ -61,7 +62,7 @@ app.post('/api/enquiries', async (req, res) => {
   if (Math.abs(quote.total - input.estimatedPrice) > 0.01) { res.status(409).json({ error: 'Pricing has changed. Please close this form and refresh the page to review current rates before submitting.' }); return; }
   const record: EnquiryRecord = { ...input, id: `CC-${randomUUID().replace(/-/g, '').toUpperCase()}`, createdAt: new Date().toISOString(), status: 'new', serviceId: quote.service.id, serviceName: quote.service.title, packageName: quote.scope, customScope: quote.scope, estimatedPrice: quote.total };
   const saved = await saveEnquiry(record);
-  if (JSON.stringify(saved.selection) !== JSON.stringify(record.selection) || saved.phone !== record.phone || saved.address !== record.address || saved.customerName !== record.customerName || saved.preferredDate !== record.preferredDate || saved.preferredTimeSlot !== record.preferredTimeSlot || saved.notes !== record.notes || saved.area !== record.area) { res.status(409).json({ error: 'This request was already saved with different details. Contact the team to amend it.' }); return; }
+  if (!isDeepStrictEqual(saved.selection, record.selection) || saved.phone !== record.phone || saved.address !== record.address || saved.customerName !== record.customerName || saved.preferredDate !== record.preferredDate || saved.preferredTimeSlot !== record.preferredTimeSlot || saved.notes !== record.notes || saved.area !== record.area) { res.status(409).json({ error: 'This request was already saved with different details. Contact the team to amend it.' }); return; }
   receipt(res, saved);
 });
 const trackingAttempts = new Map<string, { count: number; until: number }>();

@@ -12,6 +12,8 @@ Website: https://clean-corners.vercel.app
 
 Vercel is deployed. SUPABASE_URL and ADMIN_SECRET are configured in the production environment. Public homepage, tracking and service routes return 200; API health returns 200; unauthenticated staff requests return 401.
 
-Remaining: add the server-only SUPABASE_SECRET_KEY to the ignored local .env file, transfer it to Vercel Production, and redeploy. Pricing and booking storage will not work until this is configured. Never commit the key or put it in a VITE_ variable. Production booking, tracking and staff updates still require end-to-end verification against Supabase.
+SUPABASE_SECRET_KEY is configured as a server-only Production secret in Vercel. It is not stored in the repository. Never commit the key or put it in a VITE_ variable.
+
+Production verification passed: live pricing, saved booking receipt, duplicate-request prevention, authenticated staff queue, owner confirmation with appointment details, reference-plus-phone tracking, wrong-phone rejection, and private-note protection. Both labelled deployment test records were cancelled after verification. JSON object comparisons are order-independent to support Supabase JSONB responses.
 
 Vercel's automatic GitHub connection requires a GitHub Login Connection in the Vercel account. CLI deployments work independently.

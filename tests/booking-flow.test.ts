@@ -59,6 +59,10 @@ try {
   const replay = await api('/api/enquiries', 'POST', payload);
   assert.equal(replay.status, 200);
   assert.equal((await replay.json()).enquiryId, created.enquiryId);
+  const reorderedSelection = Object.fromEntries(Object.entries(payload.selection).reverse());
+  const reorderedReplay = await api('/api/enquiries', 'POST', { ...payload, selection: reorderedSelection });
+  assert.equal(reorderedReplay.status, 200, 'Equivalent JSON field order must not cause a booking conflict');
+  assert.equal((await reorderedReplay.json()).enquiryId, created.enquiryId);
   assert.equal((await api('/api/enquiries', 'POST', { ...payload, address: 'Changed after ambiguous save' })).status, 409);
   const route = `/api/enquiries/${created.enquiryId}`;
   assert.equal((await api(route, 'PATCH', { status: 'invalid' }, true)).status, 400);

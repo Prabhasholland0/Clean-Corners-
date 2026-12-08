@@ -48,11 +48,14 @@
 .hero-actions { display: flex; align-items: center; gap: 26px; margin-top: 29px; }
 .text-button { display: inline-flex; align-items: center; gap: 10px; font-size: 12px; font-weight: 700; color: #234961; padding-block: 14px; }
 .text-button:hover { color: #0875cf; }
-.hero-reassurance { display: flex; flex-wrap: wrap; gap: 18px; color: #617b8e; font-size: 10px; margin-top: 19px; }
-.hero-reassurance span { display: flex; align-items: center; gap: 5px; }
-.hero-reassurance svg { color: #0875cf; }
-.hero-location { display: flex; align-items: center; gap: 11px; color: #7a90a1; font-size: 8px; font-weight: 700; letter-spacing: 1.4px; margin-top: 42px; }
-.location-line { width: 25px; height: 1px; background: #94b4cd; }
+.hero-details { max-width: 460px; margin-top: 24px; }
+.hero-reassurance { display: flex; flex-wrap: wrap; gap: 10px 22px; padding: 0 0 17px; margin: 0; list-style: none; color: #40586b; font-size: 13px; line-height: 1.5; }
+.hero-reassurance li { display: flex; align-items: center; gap: 7px; }
+.hero-reassurance svg { color: #0875cf; flex-shrink: 0; }
+.hero-location { display: flex; align-items: center; gap: 11px; border-top: 1px solid #dce7ef; padding-top: 16px; color: #40586b; }
+.hero-location > svg { color: #0875cf; flex-shrink: 0; }
+.hero-location span { display: block; font-size: 10px; line-height: 1.5; font-weight: 700; letter-spacing: 1px; color: #60788b; }
+.hero-location p { margin: 3px 0 0; font-size: 13px; line-height: 1.6; font-weight: 500; }
 .hero-visual { position: relative; height: 485px; margin-bottom: 16px; }
 .hero-photo { width: 100%; height: 100%; object-fit: cover; object-position: 62% center; border-radius: 90px 18px 18px 18px; }
 .photo-label { position: absolute; top: 24px; right: 20px; display: flex; align-items: center; gap: 7px; background: #ffffffed; border: 1px solid #fff; border-radius: 30px; padding: 10px 14px; font-size: 10px; font-weight: 700; color: #29516c; }
@@ -99,7 +102,7 @@ footer .brand-lockup { width: 240px; }
   .page-width { width: calc(100% - 40px); } .utility-bar .page-width { justify-content: center; } .utility-bar .page-width > span, .utility-hours { display: none !important; }
   .brand-lockup { width: 150px; }
   .main-navigation { padding-block: 12px; gap: 10px; } .nav-book { display: none; }
-  .home-hero { padding-top: 38px; } .hero-layout { grid-template-columns: 1fr; gap: 35px; padding-bottom: 36px; } .hero-copy h1 { font-size: clamp(40px, 8.5vw, 62px); letter-spacing: -2px; } .hero-copy > p { font-size: 14px; max-width: 480px; } .eyebrow { font-size: 9px; margin-bottom: 20px; } .hero-location { margin-top: 26px; font-size: 7px; letter-spacing: 1px; }
+  .home-hero { padding-top: 38px; } .hero-layout { grid-template-columns: 1fr; gap: 35px; padding-bottom: 36px; } .hero-copy h1 { font-size: clamp(40px, 8.5vw, 62px); letter-spacing: -2px; } .hero-copy > p { font-size: 14px; max-width: 480px; } .eyebrow { font-size: 9px; margin-bottom: 20px; } .hero-details { margin-top: 20px; }
   .hero-visual { height: 360px; margin-inline: 8px; } .hero-photo { border-top-left-radius: 65px; } .hero-note { left: -8px; bottom: 20px; padding: 13px 16px; } .photo-label { top: 15px; right: 14px; font-size: 9px; }
   .trust-strip { grid-template-columns: 1fr; gap: 22px; padding-block: 28px; } .trust-strip > div { border: 0; justify-content: flex-start; } .trust-strip strong { font-size: 12px; } .trust-strip small { font-size: 11px; }
   #services, #about, #standards, #pricing, #coverage { padding-block: 50px; } .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; } .service-card .service-image { height: 145px; } .service-card-body { padding: 15px; } .service-card h3 { font-size: 13px; } .service-card-title { align-items: flex-start; gap: 8px; } .service-card-title svg { width: 17px; } .service-card p { font-size: 11px; }
@@ -357,3 +360,4 @@ html { scroll-padding-top: 128px; }
 .status-service_confirmed { border-top:4px solid #188466; }
 .status-cancelled { border-top:4px solid #b45c62; }
 @media(max-width:760px) { .tracking-layout { grid-template-columns:1fr; gap:20px; } .tracking-page { padding-block:35px 65px; } .tracking-form,.tracking-result,.tracking-placeholder { padding:24px; } }
+

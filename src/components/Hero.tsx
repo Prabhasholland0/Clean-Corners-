@@ -1,4 +1,4 @@
-import { ArrowUpRight, ArrowRight, Check, ShieldCheck, Sparkles, ClipboardCheck, Wallet } from 'lucide-react';
+import { ArrowUpRight, ArrowRight, Check, ShieldCheck, Sparkles, ClipboardCheck, Wallet, MapPin } from 'lucide-react';
 interface HeroProps { onOpenBooking: () => void; onExplorePricing: () => void; }
 export const Hero = ({ onOpenBooking, onExplorePricing }: HeroProps) => (
   <section className="home-hero">
@@ -8,8 +8,13 @@ export const Hero = ({ onOpenBooking, onExplorePricing }: HeroProps) => (
         <h1>A cleaner home.<br />A little more<br /><span>peace of mind.</span></h1>
         <p>Come home to a space that feels good. Thoughtful cleaning and home care, delivered by your local Clean Corners team.</p>
         <div className="hero-actions"><button className="primary-button" onClick={onOpenBooking}>Book your cleaning <ArrowUpRight size={19} /></button><button className="text-button" onClick={onExplorePricing}>Explore pricing <ArrowRight size={17} /></button></div>
-        <div className="hero-reassurance"><span><Check size={16} /> No online advance</span><span><Check size={16} /> Clear, upfront estimates</span></div>
-        <div className="hero-location"><span className="location-line" /> SAINIKPURI · SECUNDERABAD · HYDERABAD</div>
+        <div className="hero-details">
+          <ul className="hero-reassurance" aria-label="Booking benefits">
+            <li><Check size={16} aria-hidden="true" /> No advance payment</li>
+            <li><Check size={16} aria-hidden="true" /> Upfront estimates</li>
+          </ul>
+          <div className="hero-location"><MapPin size={17} aria-hidden="true" /><div><span>YOUR LOCAL CLEANING TEAM</span><p>Sainikpuri, Secunderabad &amp; Hyderabad</p></div></div>
+        </div>
       </div>
       <div className="hero-visual">
         <img className="hero-photo" src="/images/hero-specialist-clean.webp" alt="Cleaning specialist carefully wiping a glass table in a bright living room" fetchPriority="high" width="3840" height="2160" />

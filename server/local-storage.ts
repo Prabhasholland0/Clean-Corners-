@@ -1,8 +1,8 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { DEFAULT_PRICING } from '../src/data/defaultPricing';
-import { EnquiryRecord, PricingConfig } from '../src/types';
+import { DEFAULT_PRICING } from '../src/data/defaultPricing.js';
+import type { EnquiryRecord, PricingConfig } from '../src/types';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);

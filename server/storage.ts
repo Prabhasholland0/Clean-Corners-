@@ -1,8 +1,8 @@
 import type { EnquiryRecord, PricingConfig } from '../src/types';
-import { DEFAULT_PRICING } from '../src/data/defaultPricing';
+import { DEFAULT_PRICING } from '../src/data/defaultPricing.js';
 const cloud = !!process.env.SUPABASE_URL;
 function ensureMode() { if (process.env.VERCEL && !cloud) throw new Error('Persistent database configuration is required on Vercel'); }
-async function local() { ensureMode(); return import('./local-storage'); }
+async function local() { ensureMode(); return import('./local-storage.js'); }
 async function request(route: string, method = 'GET', body?: unknown, prefer?: string): Promise<any> {
  const url = process.env.SUPABASE_URL;
  const key = process.env.SUPABASE_SECRET_KEY;
